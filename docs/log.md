@@ -2,6 +2,8 @@
 
 ## 2026-12-13
 
+- Synced the shared Rulebook guidance with the current Helms AI package names and GitHub organization.
+
 - Added [maintainer checks](getting-started/reference.md#maintainers) for staged metadata and documented how Plugin Forge reports drift on pull requests.
 - Version 0.2.0 adds Ed25519 JWKS signature verification on `/v0.1/integrity.json`, server `/v0.1/search` with static-index fallback and filters, and pins [Harness SPI 0.13.0](getting-started/installation.md).
 - Updated the [bundled runtime](getting-started/installation.md) and [client setup](getting-started/overview.md) to Harness SPI 0.11.1 for the corrected public Rulebook examples.
