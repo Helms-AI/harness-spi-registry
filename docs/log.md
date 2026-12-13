@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+- Updated the [bundled runtime](getting-started/installation.md) and [client setup](getting-started/overview.md) to Harness SPI 0.11.1 for the corrected public Rulebook examples.
 - Switched the [project and site](getting-started/reference.md) to the public `plugin-full` pack from `ryanhelms/rulebook-global-hub` and regenerated the lockfile and harness instructions.
 
 ## 2026-12-12

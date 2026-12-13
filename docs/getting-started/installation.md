@@ -6,11 +6,11 @@ status: stable
 tags: [registry, installation, harness-spi]
 generated:
   by: "process:registry-guide"
-  at: "2026-12-12T22:35:00Z"
-stale_after: "2027-06-12T00:00:00Z"
+  at: "2026-12-13T06:20:48Z"
+stale_after: "2027-06-13T00:00:00Z"
 ---
 
-Use Node.js 24 or newer. The packaged plugin includes a checksum-pinned Harness SPI 0.11.0 runtime. You can run it without installing npm packages.
+Use Node.js 24 or newer. The packaged plugin includes a checksum-pinned Harness SPI 0.11.1 runtime. You can run it without installing npm packages.
 
 ## Codex
 

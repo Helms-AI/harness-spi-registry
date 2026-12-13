@@ -978,7 +978,7 @@ export const CONTRACTS: readonly ContractSpecification[] = [
   {
     id: 'rulebook-engine@0.1',
     name: 'Rulebook Engine',
-    version: '0.1.0',
+    version: '0.1.1',
     spiVersion: '0.2',
     status: 'experimental',
     cardinality: 'singleton',

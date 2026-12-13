@@ -6,8 +6,8 @@ status: stable
 tags: [registry, overview, harness-spi]
 generated:
   by: "process:registry-guide"
-  at: "2026-12-12T22:35:00Z"
-stale_after: "2027-06-12T00:00:00Z"
+  at: "2026-12-13T06:20:48Z"
+stale_after: "2027-06-13T00:00:00Z"
 ---
 
 A contract describes the operations an application may call. A technology compatibility kit (TCK) contains example checks for implementations. The registry stores these documents. A provider supplies the behavior at runtime.
@@ -44,7 +44,7 @@ Change `ts` to `go` or `py` and choose another unused output directory for each 
 
 The TypeScript file `spi-binding.mts` imports `harness-spi` and `harness-spi/types`. Make the SDK available to your **application** as a workspace dependency. Installing the Registry plugin alone leaves your application dependencies unchanged.
 
-For a local npm project with a sibling checkout of [Harness SPI 0.11.0](https://github.com/Helms-AI/harness-spi/tree/87a13b997c4731af6ec10ae6ba83a44855eddb32), run these commands from the application root. The example assumes TypeScript and Node type definitions are available in the project.
+For a local npm project with a sibling checkout of [Harness SPI 0.11.1](https://github.com/Helms-AI/harness-spi/tree/185477480c6e6f28f8641fe852f53003d1e2b255), run these commands from the application root. The example assumes TypeScript and Node type definitions are available in the project.
 
 ```sh
 npm install --save ../harness-spi

@@ -1,7 +1,7 @@
 {
   "name": "harness-spi-registry",
   "displayName": "Harness SPI Registry",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "headline": "Build from a verified contract",
   "summary": "Explore Harness SPI registries, generate a typed client and contribute contracts with conformance tests.",
   "marketplace": "Helms-AI/marketplace",
@@ -84,6 +84,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.1.1",
+      "date": "2026-12-13",
+      "summary": "Use the public Rulebook hub in the conformance examples bundled with Harness SPI 0.11.1."
+    },
     {
       "version": "0.1.0",
       "date": "2026-12-12",

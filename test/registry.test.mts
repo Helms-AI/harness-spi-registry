@@ -46,7 +46,9 @@ test('portable MCP launchers negotiate tools and do not require the workspace to
     assert.ok(Array.isArray(args));
     const output = execFileSync(process.execPath,args.map(arg => String(arg).replace("${PLUGIN_ROOT}", root)),{input,encoding:'utf8',env:{...process.env,HARNESS_SPI_REGISTRY_ROOT:root,HARNESS_SPI_REGISTRY_MODE:'read'}});
     const replies = output.trim().split('\n').map(line => fields(fields(JSON.parse(line)).result));
-    assert.equal(fields(replies[0]?.serverInfo).name,'harness-spi-registry');
+    const server = fields(replies[0]?.serverInfo);
+    assert.equal(server.name,'harness-spi-registry');
+    assert.equal(server.version,fields(JSON.parse(readFileSync(join(root,'package.json'),'utf8'))).version);
     const tools = replies[1]?.tools;
     assert.ok(Array.isArray(tools) && tools.length===6);
     assert.deepEqual(replies[2],{});

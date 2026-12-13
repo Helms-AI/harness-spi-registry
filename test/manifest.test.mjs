@@ -8,6 +8,8 @@ test('plugin manifests keep matching semver versions', () => {
     '.codex-plugin/plugin.json',
     '.antigravity-plugin/plugin.json',
     'package.json',
+    'site/package.json',
+    'site/plugin.site.json',
   ];
   const versions = files.map((f) => JSON.parse(fs.readFileSync(f, 'utf8')).version);
   assert.equal(new Set(versions).size, 1);
