@@ -14,13 +14,14 @@
   "hubs": [
     {
       "enabled": true,
-      "name": "helms-ai",
-      "remote": "github:Helms-AI/rulebook_hub",
+      "name": "rulebook-global-hub",
+      "remote": "https://github.com/ryanhelms/rulebook-global-hub.git",
       "packs": [
         "plugin-full"
       ],
       "include": [],
       "exclude": []
     }
-  ]
+  ],
+  "claudeShim": "rules"
 }

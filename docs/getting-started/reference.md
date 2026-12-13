@@ -6,8 +6,8 @@ status: stable
 tags: [registry, reference, harness-spi]
 generated:
   by: "process:registry-guide"
-  at: "2026-12-12T22:35:00Z"
-stale_after: "2027-06-12T00:00:00Z"
+  at: "2026-12-13T05:56:33Z"
+stale_after: "2027-06-13T05:56:33Z"
 ---
 
 Call `node scripts/registry.mts ACTION --field value` or use an MCP tool named `registry_ACTION` with the same string fields. Square brackets mark optional fields. Read is the default. Develop includes read actions. Contribute includes both earlier modes. MCP exposes only enabled actions.
@@ -43,6 +43,8 @@ Restart the MCP server after configuration changes. Approval is supplied by the 
 Use `help --mode contribute` for the full CLI list. Search matches all query terms locally against the selected index, returning up to 100 records. Registry requests have a 15-second timeout and an 8 MiB response limit. Missing version or integrity data prevents generation. Local paths must stay below the working directory and cannot use hidden directories or symlinks. Outputs must be new directories.
 
 ## Maintainers
+
+Both `.rules/config.json` and `site/deploy.config.json` select the public `plugin-full` pack from [ryanhelms/rulebook-global-hub](https://github.com/ryanhelms/rulebook-global-hub). Review the commit and file hashes in `.rules/hub-lock.json` when refreshing the pack. Rulebook 0.8.0 imports `AGENTS.md` through `.claude/rules/rulebook-agent-instructions.md` so project instructions stay out of the plugin root.
 
 Run `npm ci && npm run verify` in the source repository. Re-pin with `node scripts/pin-runtime.mts --source ../harness-spi --commit "$FULL_COMMIT"` after reviewing upstream changes. Tests verify the runtime lock. Install site dependencies with authorized GitHub Packages access, then run `npm run site:test`. The marketplace includes runtime files, manifests, launchers and the skill. Documentation, site dependencies and test fixtures stay in the source repository.
 

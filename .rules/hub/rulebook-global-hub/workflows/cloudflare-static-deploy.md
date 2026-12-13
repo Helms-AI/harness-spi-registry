@@ -9,8 +9,12 @@ paths:
 
 # Local Cloudflare Workers Static Assets Deployment
 
-- Keep all GitHub Actions deployment workflows (`.github/workflows/deploy-site.yml`, `.github/workflows/sync-ryanhelms-deps.yml`), `.github/dependabot.yml`, and scripts (`scripts/validate-deploy-config.mjs`, `scripts/configure-deploy.mjs`, `scripts/setup-github-deploy.mjs`, `scripts/vault-crypto.mjs`, `scripts/sync-ryanhelms-deps.mjs`) local and self-contained inside the plugin website repo/template.
-- Store repo-specific deployment settings in `deploy.config.json` (aligned with `wrangler.jsonc`, `plugin.site.json`, `package.json`, and `vault: ryanhelms/plugin-deploy-vault`).
-- Before first deployment, run `configure-deploy` to replace every templated value with repo-specific settings (`configured: true`), then run `setup-github-deploy` (`npm run setup:github`) to provision missing GitHub Actions and Dependabot secrets from the encrypted `ryanhelms/plugin-deploy-vault`.
-- Validate `deploy.config.json`, `wrangler.jsonc`, manifest parity, rulebook sync, Actions secrets, Dependabot secrets, and `@ryanhelms/*` package access automatically via `validate-deploy-config.mjs --check-secrets` on every deployment — proceeding silently when valid and stopping only when something is missing, templated, or out of sync.
-- Never hardcode Cloudflare `account_id` or tokens in `wrangler.jsonc` or `deploy.config.json`; pass `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `PACKAGES_READ_TOKEN` through GitHub secrets (Actions + Dependabot), tagging every deploy with `--tag "v<version>-<short-sha>"`.
+- Keep the deployment and dependency workflows, Dependabot configuration and setup scripts in the site repository. Preserve custom Worker routes, bindings and post-deployment steps.
+- Before the first release, use `configure-deploy` to replace placeholders and set `configured: true`. Check the repository, Worker, routes and version against `deploy.config.json`, `wrangler.jsonc`, `plugin.site.json` and the package and plugin manifests. Never hardcode account IDs or tokens.
+
+## Helms plugin sites on GitHub
+
+- On GitHub Free, share `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` with selected public repositories in the organization. Use repository Actions secrets for private or personal sites. Keep `setup-github-deploy.mjs` and `validate-deploy-config.mjs --check-secrets` read-only. Confirm the secret names available to this repository without retrieving values. Resolve missing access and same-name repository overrides with the owner before deploying.
+- Grant the consuming repository Read access in each GitHub package’s Actions settings. Use `github.token` with `packages: read` during installation. Dependabot uses the same package grants for GitHub Packages. Keep synchronization and marketplace GitHub App keys separate from Cloudflare credentials.
+- Validate configuration, rulebook projections and documentation, then type-check, test and build without deployment credentials. The starter only builds. For configured sites, publish the verified artifact from a separate job on `main`. Limit Cloudflare credentials to the Wrangler step.
+- Tag each release with the plugin version and short commit SHA. Verify the workflow result, live `version.json`, HTTPS page and assets against the approved revision.

@@ -17,6 +17,13 @@ export interface ConfigureDeployOptions {
   canWrite?: (absolutePath: string) => boolean;
 }
 
+export interface RulebookSubscription {
+  readonly hub: string;
+  readonly remote: string;
+  readonly packs: readonly string[];
+  readonly checkInCi: boolean;
+}
+
 export interface ConfigureDeployResult {
   ok: boolean;
   dryRun: boolean;
@@ -29,6 +36,7 @@ export interface ConfigureDeployResult {
     repository: string;
     marketplace: string;
     cloudflare: { workerName: string; customDomain: string; compatibilityDate: string };
+    rulebook: RulebookSubscription;
     requiredSecrets: string[];
 
   };
