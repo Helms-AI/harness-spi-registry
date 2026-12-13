@@ -81,6 +81,11 @@
       "title": "Verify the lockfile",
       "harnessPrompt": "Verify the messaging-client lockfile against the registry.",
       "command": "node scripts/registry.mts verify --dir messaging-client"
+    },
+    {
+      "title": "Check staged plugin metadata in a source checkout",
+      "harnessPrompt": "Run the Plugin Forge lifecycle check on staged metadata and explain any version or baseline errors.",
+      "command": "node scripts/check-lifecycle.mts"
     }
   ],
   "releases": [

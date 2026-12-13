@@ -6,8 +6,8 @@ status: stable
 tags: [registry, reference, harness-spi]
 generated:
   by: "process:registry-guide"
-  at: "2026-12-13T08:35:00Z"
-stale_after: "2027-06-13T00:00:00Z"
+  at: "2026-12-13T21:16:00Z"
+stale_after: "2027-06-13T21:16:00Z"
 ---
 
 Call `node scripts/registry.mts ACTION --field value` or use an MCP tool named `registry_ACTION` with the same string fields. Square brackets mark optional fields. Read is the default. Develop includes read actions. Contribute includes both earlier modes. MCP exposes only enabled actions.
@@ -45,6 +45,10 @@ Restart the MCP server after configuration changes. Approval is supplied by the 
 Use `help --mode contribute` for the full CLI list. Contract search queries an advertised `/v0.1/search` endpoint when available and falls back cleanly to local filtering over `/v0.1/contracts/index.json` on static mirrors, returning up to 100 records. Registry requests have a 15-second timeout and an 8 MiB response limit. Missing version or integrity data prevents generation. Local paths must stay below the working directory and cannot use hidden directories or symlinks. Outputs must be new directories.
 
 ## Maintainers
+
+Run `npm run hooks:install` once per clone. When you stage changes to plugin versions or Forge metadata, `node scripts/check-lifecycle.mts` checks the Git index before the documentation checks run. You can run the same command from the repository root before committing.
+
+The [Plugin Forge](https://github.com/Helms-AI/plugin-forge) 0.14.0 workflow compares the checkout with the baseline in `.forge/` on pull requests, every Monday and on manual runs. Review reported differences against the intended changes before updating the baseline. The marketplace package excludes the checker and baseline.
 
 Both `.rules/config.json` and `site/deploy.config.json` select the public `plugin-full` pack from [ryanhelms/rulebook-global-hub](https://github.com/ryanhelms/rulebook-global-hub). Review the commit and file hashes in `.rules/hub-lock.json` when refreshing the pack. Rulebook 0.8.0 imports `AGENTS.md` through `.claude/rules/rulebook-agent-instructions.md` so project instructions stay out of the plugin root.
 
