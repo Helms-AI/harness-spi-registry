@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 — 2026-12-13
+
+- Verify Ed25519 JWKS signatures on `/v0.1/integrity.json` during inspection, with optional `--require-signature` and `--pinned-kid` enforcement.
+- Query advertised server `/v0.1/search` endpoints with `trust`, `cardinality`, and `status` filters and fall back cleanly to `/v0.1/contracts/index.json` on static mirrors.
+- Updated the pinned Harness SPI runtime to 0.13.0.
+
 ## 0.1.1 — 2026-12-13
 
 - Updated the pinned Harness SPI runtime to 0.11.1. Rulebook Engine 0.1.1 examples use the public hub for subscriptions and rule sources.

@@ -13,8 +13,8 @@ const lock = join(root, 'runtime.lock.json');
 const paths = [
   'LICENSE', 'package.json', 'plugin.json', 'lib', 'server/handler.mts', 'server/node-server.mts',
   'server/writable-store.mts', 'catalog/src/contracts.mts', 'catalog/src/kernel-tck.mts',
-  'catalog/src/messaging-v110.mts', 'catalog/src/messaging-v120.mts', 'catalog/src/tck.mts',
-  'scripts/harness-spi.mts', 'assets/studio.html',
+  'catalog/src/messaging-v110.mts', 'catalog/src/messaging-v120.mts', 'catalog/src/rulebook-v010.mts',
+  'catalog/src/tck.mts', 'catalog/src/wakeup.mts', 'scripts/harness-spi.mts', 'assets/studio.html',
 ];
 interface RuntimeFile {
   readonly path: string;
@@ -37,9 +37,9 @@ function validCommit(value: unknown): value is string {
   return typeof value === 'string' && /^[0-9a-f]{40}$/.test(value);
 }
 
-function manifest(files: RuntimeFile[], commit: string): RuntimePin {
+function manifest(files: RuntimeFile[], commit: string, requireAllPaths = true): RuntimePin {
   const pkg = files.find(f => f.path === 'package.json');
-  if (!pkg || !paths.every(p => files.some(f => f.path === p || f.path.startsWith(p + '/')))) {
+  if (!pkg || (requireAllPaths && !paths.every(p => files.some(f => f.path === p || f.path.startsWith(p + '/'))))) {
     throw new Error('Incomplete runtime file set');
   }
   const metadata: unknown = JSON.parse(pkg.bytes.toString('utf8'));
@@ -97,23 +97,23 @@ function encode(pin: RuntimePin): string {
   return JSON.stringify(pin, null, 2) + '\n';
 }
 
-function verify(): RuntimePin {
+function verify(requireAllPaths = true): RuntimePin {
   if (!lstatSync(lock).isFile()) throw new Error('Expected a regular lockfile');
   const text = readFileSync(lock, 'utf8');
   const data: unknown = JSON.parse(text);
   if (!data || typeof data !== 'object' || !('commit' in data) || !validCommit(data.commit)) {
     throw new Error('Invalid runtime lock');
   }
-  const current = manifest(localFiles(runtime), data.commit);
+  const current = manifest(localFiles(runtime), data.commit, requireAllPaths);
   if (encode(current) !== text) throw new Error('Runtime differs from runtime.lock.json');
   return current;
 }
 
 function update(files: RuntimeFile[], pin: RuntimePin, lockOnly: boolean): void {
   const incoming = encode(pin);
-  const existing = readdirSync(runtime).length ? encode(manifest(localFiles(runtime), pin.commit)) : '';
+  const existing = readdirSync(runtime).length ? encode(manifest(localFiles(runtime), pin.commit, false)) : '';
   if (lockOnly && existing !== incoming) throw new Error('Bundled files differ from upstream');
-  if (lstatSync(lock, { throwIfNoEntry: false })) verify();
+  if (lstatSync(lock, { throwIfNoEntry: false })) verify(false);
   else if (existing !== incoming && readdirSync(runtime).length > 0) throw new Error('Refusing to replace an unlocked runtime');
 
   const staging = mkdtempSync(join(root, '.runtime-pin-'));

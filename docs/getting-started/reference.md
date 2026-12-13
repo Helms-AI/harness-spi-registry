@@ -6,19 +6,19 @@ status: stable
 tags: [registry, reference, harness-spi]
 generated:
   by: "process:registry-guide"
-  at: "2026-12-13T05:56:33Z"
-stale_after: "2027-06-13T05:56:33Z"
+  at: "2026-12-13T08:35:00Z"
+stale_after: "2027-06-13T00:00:00Z"
 ---
 
 Call `node scripts/registry.mts ACTION --field value` or use an MCP tool named `registry_ACTION` with the same string fields. Square brackets mark optional fields. Read is the default. Develop includes read actions. Contribute includes both earlier modes. MCP exposes only enabled actions.
 
 | Mode | Action | Fields | Effect |
 | --- | --- | --- | --- |
-| read | discover | — | Read the manifest and parsed contribution policy |
-| read | search | [query] | Search contract metadata |
-| read | providers | [query] | Search provider metadata |
+| read | discover | — | Read the manifest, signing/search capabilities, and parsed contribution policy |
+| read | search | [query], [trust], [cardinality], [status] | Query server `/v0.1/search` or fall back to static index with filters |
+| read | providers | [query], [trust] | Search provider metadata |
 | read | versions | id | List channel revisions |
-| read | inspect | id, [version] | Verify hashes and return contract and available TCK |
+| read | inspect | id, [version] | Verify Ed25519 JWKS signature (when advertised) and SHA-256 hashes, then return contract and available TCK |
 | read | verify | dir | Compare a local lockfile with remote artifacts |
 | develop | generate | id, [version], lang, out | Write ts, py or go client and lock |
 | develop | init | id, out | Scaffold a contract and TCK |
@@ -37,10 +37,12 @@ Call `node scripts/registry.mts ACTION --field value` or use an MCP tool named `
 | --mode | HARNESS_SPI_REGISTRY_MODE | read |
 | --repository | HARNESS_SPI_REGISTRY_REPOSITORY | Hosted destination only |
 | --approve | HARNESS_SPI_REGISTRY_APPROVAL | No submission permitted |
+| --require-signature | HARNESS_SPI_REGISTRY_REQUIRE_SIGNATURE | Verify Ed25519 signature when JWKS is advertised; set `1` to fail closed on unsigned registries |
+| --pinned-kid | HARNESS_SPI_REGISTRY_PINNED_KID | Accept any advertised Ed25519 key in JWKS; pin a specific key ID to fail closed on key changes |
 
 Restart the MCP server after configuration changes. Approval is supplied by the operator outside tool arguments. Clear the digest after submission. A digest binds the proposed change and does not authenticate the person approving it. Keep shell and process configuration under your own control.
 
-Use `help --mode contribute` for the full CLI list. Search matches all query terms locally against the selected index, returning up to 100 records. Registry requests have a 15-second timeout and an 8 MiB response limit. Missing version or integrity data prevents generation. Local paths must stay below the working directory and cannot use hidden directories or symlinks. Outputs must be new directories.
+Use `help --mode contribute` for the full CLI list. Contract search queries an advertised `/v0.1/search` endpoint when available and falls back cleanly to local filtering over `/v0.1/contracts/index.json` on static mirrors, returning up to 100 records. Registry requests have a 15-second timeout and an 8 MiB response limit. Missing version or integrity data prevents generation. Local paths must stay below the working directory and cannot use hidden directories or symlinks. Outputs must be new directories.
 
 ## Maintainers
 

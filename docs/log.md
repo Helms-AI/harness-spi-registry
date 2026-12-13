@@ -2,6 +2,7 @@
 
 ## 2026-12-13
 
+- Version 0.2.0 adds Ed25519 JWKS signature verification on `/v0.1/integrity.json`, server `/v0.1/search` with static-index fallback and filters, and pins [Harness SPI 0.13.0](getting-started/installation.md).
 - Updated the [bundled runtime](getting-started/installation.md) and [client setup](getting-started/overview.md) to Harness SPI 0.11.1 for the corrected public Rulebook examples.
 - Switched the [project and site](getting-started/reference.md) to the public `plugin-full` pack from `ryanhelms/rulebook-global-hub` and regenerated the lockfile and harness instructions.
 

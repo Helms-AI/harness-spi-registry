@@ -8,6 +8,7 @@ import { digest, fields, official, Registry, type Fields } from '../lib/registry
 import { prepare, submit, type Github } from '../lib/proposal.mts';
 import { available, execute, rpc } from '../lib/tools.mts';
 import { generate, init, validate, verify } from '../lib/workspace.mts';
+import { exportPublicJwks, generateRegistryKeypair, signPayload } from '../runtime/lib/signing.mts';
 
 const id = '@helms-ai/community-example@1';
 const target = 'Helms-AI/harness-spi-community';
@@ -151,4 +152,98 @@ test('CLI and MCP read the same profile, approval binds exact data, only two blo
   assert.equal(posted.length,0);
   assert.equal(submit(plan,plan.approval,undefined,api).number,42);
   assert.deepEqual(posted,['repos/'+target+'/forks',...['trees','commits','refs'].map(x=>'repos/tester/harness-spi-community/git/'+x),'repos/'+target+'/pulls']);
+});
+
+test('Ed25519 JWKS signature verification authenticates integrity.json and fails closed on tampering or missing keys', async t => {
+  workspace(t);
+  init(id, 'draft');
+  const pair = validate('draft');
+  const keypair = generateRegistryKeypair('test-key-1');
+  const jwks = exportPublicJwks([{ kid: keypair.kid, publicKeyPem: keypair.publicKeyPem }]);
+  const prefix = '/v0.1/contracts/@helms-ai__community-example@1/';
+  const contractPath = prefix + '1.0.0/contract.json';
+  const tckPath = prefix + '1.0.0/tck.json';
+  const integrityRaw = JSON.stringify({ files: { [contractPath]: pair.contract.digest, [tckPath]: pair.tck.digest } });
+  const sig = signPayload(integrityRaw, keypair.privateKeyPem, keypair.kid);
+  const url = 'http://127.0.0.1:4174';
+  const files = new Map<string, string>([
+    ['/.well-known/harness-spi.json', JSON.stringify({ spiVersion: '0.2', jwks, integrity: { signatureUrl: '/v0.1/integrity.sig.json' } })],
+    [prefix + 'versions.json', JSON.stringify({ contract: id, latest: '1.0.0', versions: [{ version: '1.0.0', trust: 'community', status: 'stable', contractSha256: pair.contract.digest, tckSha256: pair.tck.digest }] })],
+    ['/v0.1/integrity.json', integrityRaw],
+    ['/v0.1/integrity.sig.json', JSON.stringify(sig)],
+    [contractPath, pair.contract.raw],
+    [tckPath, pair.tck.raw],
+  ]);
+  const send: typeof fetch = async (input) => {
+    const key = String(input).slice(url.length);
+    const body = files.get(key);
+    return body !== undefined ? new Response(body) : new Response('not found', { status: 404 });
+  };
+
+  const reg = new Registry(url, send, { requireSignature: true, pinnedKeyId: 'test-key-1' });
+  const disc = await reg.discover();
+  assert.equal(disc.signed, true);
+  const snap = await reg.inspect(id);
+  assert.equal(snap.signatureVerified, true);
+  assert.equal(snap.signingKeyId, 'test-key-1');
+
+  // Wrong pinned kid must reject
+  const wrongPin = new Registry(url, send, { pinnedKeyId: 'other-key' });
+  await assert.rejects(wrongPin.inspect(id), /key ID mismatch/);
+
+  // Tampered integrity.json must fail signature verification
+  files.set('/v0.1/integrity.json', integrityRaw + ' ');
+  await assert.rejects(reg.inspect(id), /signature verification failed/i);
+  files.set('/v0.1/integrity.json', integrityRaw);
+
+  // Tampered signature must fail
+  files.set('/v0.1/integrity.sig.json', JSON.stringify({ ...sig, signature: 'AAAA' }));
+  await assert.rejects(reg.inspect(id), /signature verification failed/i);
+
+  // Unsigned registry must fail closed when requireSignature is set
+  files.set('/.well-known/harness-spi.json', JSON.stringify({ spiVersion: '0.2' }));
+  await assert.rejects(reg.inspect(id), /Ed25519 JWKS/);
+});
+
+test('search uses /v0.1/search when advertised and falls back cleanly to static index.json with filters', async () => {
+  const url = 'http://127.0.0.1:4175';
+  const requested: string[] = [];
+  let searchStatus = 200;
+  const send: typeof fetch = async (input) => {
+    const pathAndQuery = String(input).slice(url.length);
+    requested.push(pathAndQuery);
+    if (pathAndQuery === '/.well-known/harness-spi.json') {
+      return Response.json({ spiVersion: '0.2', endpoints: { search: '/v0.1/search' } });
+    }
+    if (pathAndQuery.startsWith('/v0.1/search?')) {
+      if (searchStatus !== 200) return new Response('not found', { status: searchStatus });
+      return Response.json({
+        results: [
+          { id: 'policy-guard@1', trust: 'official', cardinality: 'pipeline', status: 'stable' },
+          { id: '@acme/extra@1', trust: 'community', cardinality: 'singleton', status: 'experimental' },
+        ],
+      });
+    }
+    if (pathAndQuery === '/v0.1/contracts/index.json') {
+      return Response.json({
+        items: [
+          { id: 'policy-guard@1', trust: 'official', cardinality: 'pipeline', status: 'stable' },
+          { id: 'voice-profile@0.1', trust: 'official', cardinality: 'singleton', status: 'experimental' },
+        ],
+      });
+    }
+    return new Response('not found', { status: 404 });
+  };
+
+  const reg = new Registry(url, send);
+  const serverRes = await reg.search('policy', false, { trust: 'official', cardinality: 'pipeline', status: 'stable' });
+  assert.equal(serverRes.mode, 'server');
+  assert.equal(serverRes.count, 1);
+  assert.ok(requested.some(u => u.includes('/v0.1/search?') && u.includes('trust=official') && u.includes('cardinality=pipeline')));
+
+  // Simulate static mirror returning 404 for /v0.1/search -> graceful fallback to index.json + filters
+  searchStatus = 404;
+  const fallbackRes = await reg.search('voice', false, { trust: 'official', status: 'experimental' });
+  assert.equal(fallbackRes.mode, 'index');
+  assert.equal(fallbackRes.count, 1);
 });

@@ -6,7 +6,7 @@ status: stable
 tags: [registry, overview, harness-spi]
 generated:
   by: "process:registry-guide"
-  at: "2026-12-13T06:20:48Z"
+  at: "2026-12-13T08:35:00Z"
 stale_after: "2027-06-13T00:00:00Z"
 ---
 
@@ -44,7 +44,7 @@ Change `ts` to `go` or `py` and choose another unused output directory for each 
 
 The TypeScript file `spi-binding.mts` imports `harness-spi` and `harness-spi/types`. Make the SDK available to your **application** as a workspace dependency. Installing the Registry plugin alone leaves your application dependencies unchanged.
 
-For a local npm project with a sibling checkout of [Harness SPI 0.11.1](https://github.com/Helms-AI/harness-spi/tree/185477480c6e6f28f8641fe852f53003d1e2b255), run these commands from the application root. The example assumes TypeScript and Node type definitions are available in the project.
+For a local npm project with a sibling checkout of [Harness SPI 0.13.0](https://github.com/Helms-AI/harness-spi/tree/3909980091ff044751376afe947d2e5d43ecd795), run these commands from the application root. The example assumes TypeScript and Node type definitions are available in the project.
 
 ```sh
 npm install --save ../harness-spi
@@ -63,7 +63,7 @@ These checks exercise mock providers. Test the application against its actual pr
 
 ## Verify upgrades
 
-Commit the generated Harness SPI lockfile alongside the client. Verification re-fetches the pinned revision from the configured registry and compares its URLs and hashes with the lock. An integrity check compares bytes against the registry's own declarations. It cannot establish that the registry itself is trustworthy. Verify publisher identity separately.
+Commit the generated Harness SPI lockfile alongside the client. Verification re-fetches the pinned revision from the configured registry and compares its URLs and hashes with the lock. When the registry advertises Ed25519 JWKS keys, inspection also verifies `/v0.1/integrity.sig.json` against those keys (use `--require-signature` and `--pinned-kid` to fail closed if keys are absent or unexpected). Verify publisher identity separately.
 
 If a hash differs or a version was yanked, stop and investigate. For upgrades, inspect the new revision, generate into a fresh directory and compare the results before replacing your current client.
 

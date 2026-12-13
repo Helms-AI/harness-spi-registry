@@ -1,7 +1,7 @@
 {
   "name": "harness-spi-registry",
   "displayName": "Harness SPI Registry",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "headline": "Build from a verified contract",
   "summary": "Explore Harness SPI registries, generate a typed client and contribute contracts with conformance tests.",
   "marketplace": "Helms-AI/marketplace",
@@ -84,6 +84,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.2.0",
+      "date": "2026-12-13",
+      "summary": "Verify Ed25519 JWKS signatures on /v0.1/integrity.json (with optional --require-signature and --pinned-kid enforcement), query server hybrid /v0.1/search with trust/cardinality/status filters and automatic static-index fallback, and pin the Harness SPI 0.13.0 runtime."
+    },
     {
       "version": "0.1.1",
       "date": "2026-12-13",
