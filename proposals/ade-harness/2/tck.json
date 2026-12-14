@@ -1,0 +1,718 @@
+{
+  "spiVersion": "0.2",
+  "contract": "@helms-ai/ade-harness@2",
+  "version": "2.0.0",
+  "summary": "Conformance suite for @helms-ai/ade-harness@2 (v2.0.0).",
+  "requiredFeatures": [
+    "catalog",
+    "start",
+    "replay",
+    "observe",
+    "cancel"
+  ],
+  "validateOutputSchema": true,
+  "fixtures": [
+    {
+      "id": "catalog-fixture",
+      "title": "One eligible choice",
+      "op": "catalog",
+      "params": {
+        "context": {
+          "scope": {
+            "project": {
+              "rawValue": "00000000-0000-4000-8000-000000000001"
+            },
+            "worktree": {
+              "rawValue": "00000000-0000-4000-8000-000000000002"
+            },
+            "machine": {
+              "rawValue": "00000000-0000-4000-8000-000000000003"
+            }
+          },
+          "principal": {
+            "rawValue": "00000000-0000-4000-8000-000000000004"
+          },
+          "session": {
+            "rawValue": "00000000-0000-4000-8000-000000000005"
+          },
+          "revision": 7
+        },
+        "value": {}
+      },
+      "expectOk": true,
+      "result": {
+        "choices": [
+          {
+            "selection": {
+              "route": {
+                "rawValue": "00000000-0000-4000-8000-000000000020"
+              },
+              "model": {
+                "rawValue": "00000000-0000-4000-8000-000000000021"
+              },
+              "effort": {
+                "rawValue": "00000000-0000-4000-8000-000000000022"
+              }
+            },
+            "modelLabel": "Model",
+            "effortLabel": "Default"
+          }
+        ]
+      }
+    },
+    {
+      "id": "replay-fixture",
+      "title": "Started, one output chunk, exit 0",
+      "op": "replay",
+      "params": {
+        "context": {
+          "scope": {
+            "project": {
+              "rawValue": "00000000-0000-4000-8000-000000000001"
+            },
+            "worktree": {
+              "rawValue": "00000000-0000-4000-8000-000000000002"
+            },
+            "machine": {
+              "rawValue": "00000000-0000-4000-8000-000000000003"
+            }
+          },
+          "principal": {
+            "rawValue": "00000000-0000-4000-8000-000000000004"
+          },
+          "session": {
+            "rawValue": "00000000-0000-4000-8000-000000000005"
+          },
+          "revision": 7
+        },
+        "value": {
+          "reference": {
+            "turn": {
+              "rawValue": "00000000-0000-4000-8000-000000000010"
+            },
+            "run": {
+              "rawValue": "00000000-0000-4000-8000-000000000011"
+            }
+          }
+        }
+      },
+      "expectOk": true,
+      "result": {
+        "events": [
+          {
+            "reference": {
+              "turn": {
+                "rawValue": "00000000-0000-4000-8000-000000000010"
+              },
+              "run": {
+                "rawValue": "00000000-0000-4000-8000-000000000011"
+              }
+            },
+            "origin": {
+              "surface": "chat"
+            },
+            "revision": 7,
+            "sequence": 1,
+            "body": {
+              "started": {}
+            }
+          },
+          {
+            "reference": {
+              "turn": {
+                "rawValue": "00000000-0000-4000-8000-000000000010"
+              },
+              "run": {
+                "rawValue": "00000000-0000-4000-8000-000000000011"
+              }
+            },
+            "origin": {
+              "surface": "chat"
+            },
+            "revision": 7,
+            "sequence": 2,
+            "body": {
+              "output": {
+                "channel": "stdout",
+                "bytes": "aGk="
+              }
+            }
+          },
+          {
+            "reference": {
+              "turn": {
+                "rawValue": "00000000-0000-4000-8000-000000000010"
+              },
+              "run": {
+                "rawValue": "00000000-0000-4000-8000-000000000011"
+              }
+            },
+            "origin": {
+              "surface": "chat"
+            },
+            "revision": 7,
+            "sequence": 3,
+            "body": {
+              "exited": {
+                "status": 0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "replay-after-cursor-fixture",
+      "title": "Replay after sequence 2 returns only the terminal event",
+      "op": "replay",
+      "params": {
+        "context": {
+          "scope": {
+            "project": {
+              "rawValue": "00000000-0000-4000-8000-000000000001"
+            },
+            "worktree": {
+              "rawValue": "00000000-0000-4000-8000-000000000002"
+            },
+            "machine": {
+              "rawValue": "00000000-0000-4000-8000-000000000003"
+            }
+          },
+          "principal": {
+            "rawValue": "00000000-0000-4000-8000-000000000004"
+          },
+          "session": {
+            "rawValue": "00000000-0000-4000-8000-000000000005"
+          },
+          "revision": 7
+        },
+        "value": {
+          "reference": {
+            "turn": {
+              "rawValue": "00000000-0000-4000-8000-000000000010"
+            },
+            "run": {
+              "rawValue": "00000000-0000-4000-8000-000000000011"
+            }
+          },
+          "afterSequence": 2
+        }
+      },
+      "expectOk": true,
+      "result": {
+        "events": [
+          {
+            "reference": {
+              "turn": {
+                "rawValue": "00000000-0000-4000-8000-000000000010"
+              },
+              "run": {
+                "rawValue": "00000000-0000-4000-8000-000000000011"
+              }
+            },
+            "origin": {
+              "surface": "chat"
+            },
+            "revision": 7,
+            "sequence": 3,
+            "body": {
+              "exited": {
+                "status": 0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cancel-finished-fixture",
+      "title": "Cancelling a finished run",
+      "op": "cancel",
+      "params": {
+        "context": {
+          "scope": {
+            "project": {
+              "rawValue": "00000000-0000-4000-8000-000000000001"
+            },
+            "worktree": {
+              "rawValue": "00000000-0000-4000-8000-000000000002"
+            },
+            "machine": {
+              "rawValue": "00000000-0000-4000-8000-000000000003"
+            }
+          },
+          "principal": {
+            "rawValue": "00000000-0000-4000-8000-000000000004"
+          },
+          "session": {
+            "rawValue": "00000000-0000-4000-8000-000000000005"
+          },
+          "revision": 7
+        },
+        "value": {
+          "turn": {
+            "rawValue": "00000000-0000-4000-8000-000000000010"
+          },
+          "run": {
+            "rawValue": "00000000-0000-4000-8000-000000000011"
+          }
+        }
+      },
+      "expectOk": true,
+      "result": "alreadyFinished"
+    },
+    {
+      "id": "replay-output-limit-fixture",
+      "title": "A run stopped by the output limit",
+      "op": "replay",
+      "params": {
+        "context": {
+          "scope": {
+            "project": {
+              "rawValue": "00000000-0000-4000-8000-000000000001"
+            },
+            "worktree": {
+              "rawValue": "00000000-0000-4000-8000-000000000002"
+            },
+            "machine": {
+              "rawValue": "00000000-0000-4000-8000-000000000003"
+            }
+          },
+          "principal": {
+            "rawValue": "00000000-0000-4000-8000-000000000004"
+          },
+          "session": {
+            "rawValue": "00000000-0000-4000-8000-000000000005"
+          },
+          "revision": 7
+        },
+        "value": {
+          "reference": {
+            "turn": {
+              "rawValue": "00000000-0000-4000-8000-000000000010"
+            },
+            "run": {
+              "rawValue": "00000000-0000-4000-8000-000000000011"
+            }
+          }
+        }
+      },
+      "expectOk": true,
+      "result": {
+        "events": [
+          {
+            "reference": {
+              "turn": {
+                "rawValue": "00000000-0000-4000-8000-000000000010"
+              },
+              "run": {
+                "rawValue": "00000000-0000-4000-8000-000000000011"
+              }
+            },
+            "origin": {
+              "surface": "chat"
+            },
+            "revision": 7,
+            "sequence": 1,
+            "body": {
+              "started": {}
+            }
+          },
+          {
+            "reference": {
+              "turn": {
+                "rawValue": "00000000-0000-4000-8000-000000000010"
+              },
+              "run": {
+                "rawValue": "00000000-0000-4000-8000-000000000011"
+              }
+            },
+            "origin": {
+              "surface": "chat"
+            },
+            "revision": 7,
+            "sequence": 2,
+            "body": {
+              "output": {
+                "channel": "stdout",
+                "bytes": "aGk="
+              }
+            }
+          },
+          {
+            "reference": {
+              "turn": {
+                "rawValue": "00000000-0000-4000-8000-000000000010"
+              },
+              "run": {
+                "rawValue": "00000000-0000-4000-8000-000000000011"
+              }
+            },
+            "origin": {
+              "surface": "chat"
+            },
+            "revision": 7,
+            "sequence": 3,
+            "body": {
+              "outputLimitExceeded": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "replay-time-limit-fixture",
+      "title": "A run stopped by the time limit, started by another run",
+      "op": "replay",
+      "params": {
+        "context": {
+          "scope": {
+            "project": {
+              "rawValue": "00000000-0000-4000-8000-000000000001"
+            },
+            "worktree": {
+              "rawValue": "00000000-0000-4000-8000-000000000002"
+            },
+            "machine": {
+              "rawValue": "00000000-0000-4000-8000-000000000003"
+            }
+          },
+          "principal": {
+            "rawValue": "00000000-0000-4000-8000-000000000004"
+          },
+          "session": {
+            "rawValue": "00000000-0000-4000-8000-000000000005"
+          },
+          "revision": 7
+        },
+        "value": {
+          "reference": {
+            "turn": {
+              "rawValue": "00000000-0000-4000-8000-000000000010"
+            },
+            "run": {
+              "rawValue": "00000000-0000-4000-8000-000000000011"
+            }
+          }
+        }
+      },
+      "expectOk": true,
+      "result": {
+        "events": [
+          {
+            "reference": {
+              "turn": {
+                "rawValue": "00000000-0000-4000-8000-000000000010"
+              },
+              "run": {
+                "rawValue": "00000000-0000-4000-8000-000000000011"
+              }
+            },
+            "origin": {
+              "surface": "harness",
+              "parent": {
+                "turn": {
+                  "rawValue": "00000000-0000-4000-8000-000000000090"
+                },
+                "run": {
+                  "rawValue": "00000000-0000-4000-8000-000000000091"
+                }
+              }
+            },
+            "revision": 7,
+            "sequence": 1,
+            "body": {
+              "started": {}
+            }
+          },
+          {
+            "reference": {
+              "turn": {
+                "rawValue": "00000000-0000-4000-8000-000000000010"
+              },
+              "run": {
+                "rawValue": "00000000-0000-4000-8000-000000000011"
+              }
+            },
+            "origin": {
+              "surface": "harness",
+              "parent": {
+                "turn": {
+                  "rawValue": "00000000-0000-4000-8000-000000000090"
+                },
+                "run": {
+                  "rawValue": "00000000-0000-4000-8000-000000000091"
+                }
+              }
+            },
+            "revision": 7,
+            "sequence": 2,
+            "body": {
+              "timeLimitExceeded": {}
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "catalog-shape",
+      "title": "catalog() returns at most 256 choices",
+      "op": "catalog",
+      "params": {
+        "context": {
+          "scope": {
+            "project": {
+              "rawValue": "00000000-0000-4000-8000-000000000001"
+            },
+            "worktree": {
+              "rawValue": "00000000-0000-4000-8000-000000000002"
+            },
+            "machine": {
+              "rawValue": "00000000-0000-4000-8000-000000000003"
+            }
+          },
+          "principal": {
+            "rawValue": "00000000-0000-4000-8000-000000000004"
+          },
+          "session": {
+            "rawValue": "00000000-0000-4000-8000-000000000005"
+          },
+          "revision": 7
+        },
+        "value": {}
+      },
+      "expectOk": true,
+      "validateOutputSchema": true,
+      "assertions": [
+        {
+          "path": "choices",
+          "type": "array",
+          "maxItems": 256
+        }
+      ]
+    },
+    {
+      "id": "start-empty-prompt",
+      "title": "start() rejects an empty prompt",
+      "op": "start",
+      "params": {
+        "context": {
+          "scope": {
+            "project": {
+              "rawValue": "00000000-0000-4000-8000-000000000001"
+            },
+            "worktree": {
+              "rawValue": "00000000-0000-4000-8000-000000000002"
+            },
+            "machine": {
+              "rawValue": "00000000-0000-4000-8000-000000000003"
+            }
+          },
+          "principal": {
+            "rawValue": "00000000-0000-4000-8000-000000000004"
+          },
+          "session": {
+            "rawValue": "00000000-0000-4000-8000-000000000005"
+          },
+          "revision": 7
+        },
+        "value": {
+          "turn": {
+            "rawValue": "00000000-0000-4000-8000-000000000030"
+          },
+          "selection": {
+            "route": {
+              "rawValue": "00000000-0000-4000-8000-000000000020"
+            },
+            "model": {
+              "rawValue": "00000000-0000-4000-8000-000000000021"
+            },
+            "effort": {
+              "rawValue": "00000000-0000-4000-8000-000000000022"
+            }
+          },
+          "prompt": "",
+          "approval": {
+            "rawValue": "00000000-0000-4000-8000-000000000031"
+          }
+        }
+      },
+      "expectOk": false,
+      "expectErrorCode": "INVALID_PARAMS"
+    },
+    {
+      "id": "start-unapproved",
+      "title": "start() rejects an approval the host never issued",
+      "op": "start",
+      "params": {
+        "context": {
+          "scope": {
+            "project": {
+              "rawValue": "00000000-0000-4000-8000-000000000001"
+            },
+            "worktree": {
+              "rawValue": "00000000-0000-4000-8000-000000000002"
+            },
+            "machine": {
+              "rawValue": "00000000-0000-4000-8000-000000000003"
+            }
+          },
+          "principal": {
+            "rawValue": "00000000-0000-4000-8000-000000000004"
+          },
+          "session": {
+            "rawValue": "00000000-0000-4000-8000-000000000005"
+          },
+          "revision": 7
+        },
+        "value": {
+          "turn": {
+            "rawValue": "00000000-0000-4000-8000-000000000032"
+          },
+          "selection": {
+            "route": {
+              "rawValue": "00000000-0000-4000-8000-000000000020"
+            },
+            "model": {
+              "rawValue": "00000000-0000-4000-8000-000000000021"
+            },
+            "effort": {
+              "rawValue": "00000000-0000-4000-8000-000000000022"
+            }
+          },
+          "prompt": "echo hi",
+          "approval": {
+            "rawValue": "00000000-0000-4000-8000-000000000033"
+          }
+        }
+      },
+      "expectOk": false,
+      "expectErrorCode": "PERMISSION_DENIED"
+    },
+    {
+      "id": "replay-unknown-run",
+      "title": "replay() rejects a run outside the caller context",
+      "op": "replay",
+      "params": {
+        "context": {
+          "scope": {
+            "project": {
+              "rawValue": "00000000-0000-4000-8000-000000000001"
+            },
+            "worktree": {
+              "rawValue": "00000000-0000-4000-8000-000000000002"
+            },
+            "machine": {
+              "rawValue": "00000000-0000-4000-8000-000000000003"
+            }
+          },
+          "principal": {
+            "rawValue": "00000000-0000-4000-8000-000000000004"
+          },
+          "session": {
+            "rawValue": "00000000-0000-4000-8000-000000000005"
+          },
+          "revision": 7
+        },
+        "value": {
+          "reference": {
+            "turn": {
+              "rawValue": "00000000-0000-4000-8000-000000000090"
+            },
+            "run": {
+              "rawValue": "00000000-0000-4000-8000-000000000091"
+            }
+          }
+        }
+      },
+      "expectOk": false,
+      "expectErrorCode": "INVALID_PARAMS"
+    },
+    {
+      "id": "observe-unknown-run",
+      "title": "observe() rejects a run outside the caller context",
+      "op": "observe",
+      "params": {
+        "context": {
+          "scope": {
+            "project": {
+              "rawValue": "00000000-0000-4000-8000-000000000001"
+            },
+            "worktree": {
+              "rawValue": "00000000-0000-4000-8000-000000000002"
+            },
+            "machine": {
+              "rawValue": "00000000-0000-4000-8000-000000000003"
+            }
+          },
+          "principal": {
+            "rawValue": "00000000-0000-4000-8000-000000000004"
+          },
+          "session": {
+            "rawValue": "00000000-0000-4000-8000-000000000005"
+          },
+          "revision": 7
+        },
+        "value": {
+          "reference": {
+            "turn": {
+              "rawValue": "00000000-0000-4000-8000-000000000090"
+            },
+            "run": {
+              "rawValue": "00000000-0000-4000-8000-000000000091"
+            }
+          }
+        }
+      },
+      "expectOk": false,
+      "expectErrorCode": "INVALID_PARAMS"
+    },
+    {
+      "id": "cancel-unknown-run",
+      "title": "cancel() rejects a run outside the caller context",
+      "op": "cancel",
+      "params": {
+        "context": {
+          "scope": {
+            "project": {
+              "rawValue": "00000000-0000-4000-8000-000000000001"
+            },
+            "worktree": {
+              "rawValue": "00000000-0000-4000-8000-000000000002"
+            },
+            "machine": {
+              "rawValue": "00000000-0000-4000-8000-000000000003"
+            }
+          },
+          "principal": {
+            "rawValue": "00000000-0000-4000-8000-000000000004"
+          },
+          "session": {
+            "rawValue": "00000000-0000-4000-8000-000000000005"
+          },
+          "revision": 7
+        },
+        "value": {
+          "turn": {
+            "rawValue": "00000000-0000-4000-8000-000000000090"
+          },
+          "run": {
+            "rawValue": "00000000-0000-4000-8000-000000000091"
+          }
+        }
+      },
+      "expectOk": false,
+      "expectErrorCode": "INVALID_PARAMS"
+    },
+    {
+      "id": "unknown-op-clean-error",
+      "title": "Unknown operation returns structured UNSUPPORTED_OP error",
+      "op": "__tck_nonexistent_op__",
+      "params": {},
+      "expectOk": false,
+      "expectErrorCode": "UNSUPPORTED_OP"
+    }
+  ]
+}

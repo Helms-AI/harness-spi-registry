@@ -1,0 +1,653 @@
+{
+  "id": "@helms-ai/ade-harness@2",
+  "name": "ADE Harness",
+  "version": "2.0.0",
+  "spiVersion": "0.2",
+  "status": "stable",
+  "namespace": "org",
+  "owner": "@helms-ai",
+  "cardinality": "singleton",
+  "failMode": "fail-closed",
+  "allowWorkspaceStatic": false,
+  "summary": "Start, replay, observe and cancel approved Helms ADE harness runs as one ordered byte stream per run, with origin, revision and distinct limit outcomes.",
+  "tags": [
+    "ade",
+    "harness",
+    "process-output",
+    "run-events",
+    "@helms-ai"
+  ],
+  "synonyms": [
+    "ade/harness",
+    "HarnessSPIv2",
+    "agent run",
+    "process run"
+  ],
+  "supportedTransports": [
+    "injected",
+    "ipc"
+  ],
+  "features": {
+    "required": [
+      "catalog",
+      "start",
+      "replay",
+      "observe",
+      "cancel"
+    ],
+    "optional": []
+  },
+  "models": {
+    "RuntimeID": {
+      "kind": "struct",
+      "type": "object",
+      "required": [
+        "rawValue"
+      ],
+      "description": "Typed runtime identifier. Swift RuntimeID<Kind> encodes as an object holding a UUID.",
+      "properties": {
+        "rawValue": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$"
+        }
+      }
+    },
+    "ProjectScope": {
+      "kind": "struct",
+      "type": "object",
+      "required": [
+        "project",
+        "worktree",
+        "machine"
+      ],
+      "properties": {
+        "project": {
+          "$ref": "#/models/RuntimeID",
+          "description": "ProjectID"
+        },
+        "worktree": {
+          "$ref": "#/models/RuntimeID",
+          "description": "WorktreeID"
+        },
+        "machine": {
+          "$ref": "#/models/RuntimeID",
+          "description": "MachineID"
+        }
+      }
+    },
+    "RuntimeContext": {
+      "kind": "struct",
+      "type": "object",
+      "required": [
+        "scope",
+        "principal",
+        "session",
+        "revision"
+      ],
+      "description": "Identifies the caller. It confers no authority on its own; the host binds and authorizes each call.",
+      "properties": {
+        "scope": {
+          "$ref": "#/models/ProjectScope"
+        },
+        "principal": {
+          "$ref": "#/models/RuntimeID",
+          "description": "PrincipalID"
+        },
+        "session": {
+          "$ref": "#/models/RuntimeID",
+          "description": "SessionID"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "UInt64 project context revision."
+        }
+      }
+    },
+    "CatalogQuery": {
+      "kind": "struct",
+      "type": "object",
+      "properties": {},
+      "description": "Empty query."
+    },
+    "RouteSelection": {
+      "kind": "struct",
+      "type": "object",
+      "required": [
+        "route",
+        "model",
+        "effort"
+      ],
+      "properties": {
+        "route": {
+          "$ref": "#/models/RuntimeID",
+          "description": "RouteID"
+        },
+        "model": {
+          "$ref": "#/models/RuntimeID",
+          "description": "ModelID"
+        },
+        "effort": {
+          "$ref": "#/models/RuntimeID",
+          "description": "EffortID"
+        },
+        "account": {
+          "$ref": "#/models/RuntimeID",
+          "description": "ProviderAccountID. Omitted when no account is selected."
+        }
+      }
+    },
+    "HarnessChoice": {
+      "kind": "struct",
+      "type": "object",
+      "required": [
+        "selection",
+        "modelLabel",
+        "effortLabel"
+      ],
+      "properties": {
+        "selection": {
+          "$ref": "#/models/RouteSelection"
+        },
+        "modelLabel": {
+          "type": "string"
+        },
+        "effortLabel": {
+          "type": "string"
+        }
+      }
+    },
+    "HarnessCatalog": {
+      "kind": "struct",
+      "type": "object",
+      "required": [
+        "choices"
+      ],
+      "properties": {
+        "choices": {
+          "type": "array",
+          "maxItems": 256,
+          "items": {
+            "$ref": "#/models/HarnessChoice"
+          },
+          "description": "Eligible choices in routing order. Each selection appears once."
+        }
+      }
+    },
+    "RunStart": {
+      "kind": "struct",
+      "type": "object",
+      "required": [
+        "turn",
+        "selection",
+        "prompt",
+        "approval"
+      ],
+      "properties": {
+        "turn": {
+          "$ref": "#/models/RuntimeID",
+          "description": "TurnID"
+        },
+        "selection": {
+          "$ref": "#/models/RouteSelection"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536,
+          "description": "At most 65,536 UTF-8 bytes. Must not contain NUL."
+        },
+        "approval": {
+          "$ref": "#/models/RuntimeID",
+          "description": "ApprovalID consumed once by the host immediately before launch."
+        }
+      }
+    },
+    "RunReference": {
+      "kind": "struct",
+      "type": "object",
+      "required": [
+        "turn",
+        "run"
+      ],
+      "properties": {
+        "turn": {
+          "$ref": "#/models/RuntimeID",
+          "description": "TurnID"
+        },
+        "run": {
+          "$ref": "#/models/RuntimeID",
+          "description": "RunID"
+        }
+      }
+    },
+    "RunCursor": {
+      "kind": "struct",
+      "type": "object",
+      "required": [
+        "reference"
+      ],
+      "properties": {
+        "reference": {
+          "$ref": "#/models/RunReference"
+        },
+        "afterSequence": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "UInt64 exclusive cursor. Omitted to start from the first event. Must not exceed the number of recorded events."
+        }
+      }
+    },
+    "RunChannel": {
+      "kind": "closed-enum",
+      "type": "string",
+      "enum": [
+        "stdout",
+        "stderr"
+      ]
+    },
+    "RunEventBody": {
+      "kind": "tagged-union",
+      "description": "Swift enum with associated values, encoded with one key per case: {\"started\":{}}, {\"output\":{\"channel\":\"stdout\",\"bytes\":\"aGk=\"}}, {\"exited\":{\"status\":0}}. Exactly one key is present.",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "started"
+          ],
+          "description": "The process started.",
+          "properties": {
+            "started": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "output"
+          ],
+          "description": "A chunk of process output.",
+          "properties": {
+            "output": {
+              "type": "object",
+              "required": [
+                "channel",
+                "bytes"
+              ],
+              "properties": {
+                "channel": {
+                  "$ref": "#/models/RunChannel"
+                },
+                "bytes": {
+                  "type": "string",
+                  "format": "byte",
+                  "contentEncoding": "base64",
+                  "description": "Exact process bytes, Base64-encoded. Chunks can split characters and control sequences."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "exited"
+          ],
+          "description": "The process exited with a status. Terminal.",
+          "properties": {
+            "exited": {
+              "type": "object",
+              "required": [
+                "status"
+              ],
+              "properties": {
+                "status": {
+                  "type": "integer",
+                  "minimum": -2147483648,
+                  "maximum": 2147483647,
+                  "description": "Int32 exit status. A signal N is reported as 128 + N."
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "cancelled"
+          ],
+          "description": "The run was cancelled on request. Terminal.",
+          "properties": {
+            "cancelled": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "failed"
+          ],
+          "description": "The run failed for a reason other than cancellation or a limit. Terminal.",
+          "properties": {
+            "failed": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "outputLimitExceeded"
+          ],
+          "description": "The run was stopped because its output exceeded the provider byte limit. Terminal.",
+          "properties": {
+            "outputLimitExceeded": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "timeLimitExceeded"
+          ],
+          "description": "The run was stopped because it exceeded the provider time limit. Terminal.",
+          "properties": {
+            "timeLimitExceeded": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        }
+      ]
+    },
+    "RunEvent": {
+      "kind": "struct",
+      "type": "object",
+      "required": [
+        "reference",
+        "origin",
+        "revision",
+        "sequence",
+        "body"
+      ],
+      "description": "One entry in the single ordered event stream of a run.",
+      "properties": {
+        "reference": {
+          "$ref": "#/models/RunReference"
+        },
+        "origin": {
+          "$ref": "#/models/RunOrigin"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "UInt64 RuntimeContext.revision of the start request: the project revision the run ran against. Fixed for the life of the run and identical on every event."
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "UInt64. Starts at 1 and increases by exactly 1 per event within a run."
+        },
+        "body": {
+          "$ref": "#/models/RunEventBody"
+        }
+      }
+    },
+    "RunHistory": {
+      "kind": "struct",
+      "type": "object",
+      "required": [
+        "events"
+      ],
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/models/RunEvent"
+          }
+        }
+      }
+    },
+    "RunCancellation": {
+      "kind": "closed-enum",
+      "type": "string",
+      "enum": [
+        "requested",
+        "alreadyFinished"
+      ]
+    },
+    "RunSurface": {
+      "kind": "open-enum",
+      "type": "string",
+      "enum": [
+        "chat",
+        "shell",
+        "test",
+        "build",
+        "debugger",
+        "harness",
+        "plugin",
+        "sandbox",
+        "remote"
+      ],
+      "description": "The surface or process kind that started the run. Open: consumers keep unknown values and show them as raw text."
+    },
+    "RunOrigin": {
+      "kind": "struct",
+      "type": "object",
+      "required": [
+        "surface"
+      ],
+      "description": "Who started the run. Fixed for the life of the run and identical on every event.",
+      "properties": {
+        "surface": {
+          "$ref": "#/models/RunSurface"
+        },
+        "parent": {
+          "$ref": "#/models/RunReference",
+          "description": "The run that started this run, when a process started it. Omitted when a surface started it directly."
+        }
+      }
+    }
+  },
+  "errors": [
+    {
+      "code": "INVALID_PARAMS",
+      "summary": "Malformed request, empty or oversized prompt, duplicate turn, unknown run or out-of-range cursor.",
+      "retryable": false
+    },
+    {
+      "code": "PERMISSION_DENIED",
+      "summary": "The approval is missing, already consumed or does not match the start.",
+      "retryable": false
+    },
+    {
+      "code": "SESSION_MISMATCH",
+      "summary": "The caller context is inactive or was revoked.",
+      "retryable": false
+    },
+    {
+      "code": "UNAVAILABLE",
+      "summary": "The route is unavailable or the provider is at run or subscriber capacity.",
+      "retryable": true
+    }
+  ],
+  "operations": {
+    "catalog": {
+      "required": true,
+      "feature": "catalog",
+      "summary": "Return the eligible harness route, model and effort choices for the caller context.",
+      "errors": [
+        "INVALID_PARAMS",
+        "SESSION_MISMATCH",
+        "UNAVAILABLE"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "context",
+          "value"
+        ],
+        "description": "ScopedParameters: the caller context and the operation value.",
+        "properties": {
+          "context": {
+            "$ref": "#/models/RuntimeContext"
+          },
+          "value": {
+            "$ref": "#/models/CatalogQuery"
+          }
+        }
+      },
+      "outputSchema": {
+        "$ref": "#/models/HarnessCatalog"
+      }
+    },
+    "start": {
+      "required": true,
+      "feature": "start",
+      "summary": "Start one approved run for a turn. The provider consumes the approval through the host immediately before launch.",
+      "errors": [
+        "INVALID_PARAMS",
+        "PERMISSION_DENIED",
+        "SESSION_MISMATCH",
+        "UNAVAILABLE"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "context",
+          "value"
+        ],
+        "description": "ScopedParameters: the caller context and the operation value.",
+        "properties": {
+          "context": {
+            "$ref": "#/models/RuntimeContext"
+          },
+          "value": {
+            "$ref": "#/models/RunStart"
+          }
+        }
+      },
+      "outputSchema": {
+        "$ref": "#/models/RunReference"
+      }
+    },
+    "replay": {
+      "required": true,
+      "feature": "replay",
+      "summary": "Return recorded events after the exclusive cursor without invoking the process.",
+      "errors": [
+        "INVALID_PARAMS",
+        "SESSION_MISMATCH",
+        "UNAVAILABLE"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "context",
+          "value"
+        ],
+        "description": "ScopedParameters: the caller context and the operation value.",
+        "properties": {
+          "context": {
+            "$ref": "#/models/RuntimeContext"
+          },
+          "value": {
+            "$ref": "#/models/RunCursor"
+          }
+        }
+      },
+      "outputSchema": {
+        "$ref": "#/models/RunHistory"
+      }
+    },
+    "observe": {
+      "required": true,
+      "feature": "observe",
+      "summary": "Stream events after the exclusive cursor, then follow the same run until a terminal event. Each streamed element is one RunEvent, also published as the run.event event.",
+      "errors": [
+        "INVALID_PARAMS",
+        "SESSION_MISMATCH",
+        "UNAVAILABLE"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "context",
+          "value"
+        ],
+        "description": "ScopedParameters: the caller context and the operation value.",
+        "properties": {
+          "context": {
+            "$ref": "#/models/RuntimeContext"
+          },
+          "value": {
+            "$ref": "#/models/RunCursor"
+          }
+        }
+      },
+      "outputSchema": {
+        "$ref": "#/models/RunEvent"
+      }
+    },
+    "cancel": {
+      "required": true,
+      "feature": "cancel",
+      "summary": "Request cancellation of a run. Reports alreadyFinished when the run has ended.",
+      "errors": [
+        "INVALID_PARAMS",
+        "SESSION_MISMATCH"
+      ],
+      "inputSchema": {
+        "type": "object",
+        "required": [
+          "context",
+          "value"
+        ],
+        "description": "ScopedParameters: the caller context and the operation value.",
+        "properties": {
+          "context": {
+            "$ref": "#/models/RuntimeContext"
+          },
+          "value": {
+            "$ref": "#/models/RunReference"
+          }
+        }
+      },
+      "outputSchema": {
+        "$ref": "#/models/RunCancellation"
+      }
+    }
+  },
+  "events": [
+    {
+      "type": "run.event",
+      "summary": "One RunEvent from the ordered stream of a run.",
+      "payload": {
+        "$ref": "#/models/RunEvent"
+      }
+    }
+  ],
+  "aiHints": {
+    "constructorRecipe": "Bind one provider per context. Validate the envelope and context, consume the approval through the host before launch, record each process event in order, and serve replay and observe from that record.",
+    "invariants": [
+      "Every request uses the ADE envelope {spi:\"0.2\", id, contract, op, params}; id is 1 to 128 UTF-8 bytes and every reply echoes it.",
+      "inputSchema describes params (ScopedParameters with context and value). outputSchema describes the reply value; observe streams RunEvent values.",
+      "A run has one ordered event stream: sequence starts at 1 and increases by exactly 1. Exactly one terminal event ends it.",
+      "Replay and observe never start a process, grant input or expose another context's runs.",
+      "Output bytes are exact; consumers must handle chunks that split characters or control sequences.",
+      "Optional fields are omitted, not null. Ignore unknown object fields for forward compatibility.",
+      "origin and revision are set once at start and are identical on every event of the run.",
+      "A run stopped by the output byte limit ends with outputLimitExceeded and one stopped by the time limit ends with timeLimitExceeded, never failed."
+    ],
+    "migration": "Coexists with @helms-ai/ade-harness@1 during migration. Map @1 failed to @2 failed; @1 has no origin or revision."
+  }
+}
