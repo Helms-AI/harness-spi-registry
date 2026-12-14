@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 (2026-12-14)
+
+- Install commands use the `helms-ai` marketplace name. The marketplace catalog was renamed from `ryanhelms`.
+
 ## 0.2.0 — 2026-12-13
 
 - Verify Ed25519 JWKS signatures on `/v0.1/integrity.json` during inspection, with optional `--require-signature` and `--pinned-kid` enforcement.

@@ -2,6 +2,8 @@
 
 ## 2026-12-14
 
+- Version 0.2.1 uses the `helms-ai` marketplace name in install commands. The Codex launcher finds the plugin under either catalog name.
+
 - Added canonical `operations.spec.json` (`OperationSpec v1`) declaring all 14 `registry_*` operations, vendored it in `vendor.json`, added read-only guard support (`HARNESS_SPI_REGISTRY_READ_ONLY=true`, `--read-only`, and `x-mcp-read-only`) in [CLI and MCP reference](getting-started/reference.md), and added a 5-layer conformance test gate.
 
 ## 2026-12-13

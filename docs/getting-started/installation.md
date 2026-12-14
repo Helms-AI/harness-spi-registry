@@ -16,14 +16,14 @@ Use Node.js 24 or newer. The packaged plugin includes a checksum-pinned Harness 
 
 ```sh
 codex plugin marketplace add Helms-AI/marketplace
-codex plugin add harness-spi-registry@ryanhelms
+codex plugin add harness-spi-registry@helms-ai
 ```
 
 ## Claude Code
 
 ```text
 /plugin marketplace add Helms-AI/marketplace
-/plugin install harness-spi-registry@ryanhelms
+/plugin install harness-spi-registry@helms-ai
 ```
 
 The GitHub organization is Helms-AI. The installed catalog keeps its name `ryanhelms`. Skip registration if you already have it. Start a new session and ask “Show the stable messaging contract and its conformance tests.”
