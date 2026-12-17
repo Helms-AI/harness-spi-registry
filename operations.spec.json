@@ -3,7 +3,7 @@
   "service": {
     "name": "harness-spi-registry",
     "toolPrefix": "registry",
-    "version": "0.2.2",
+    "version": "0.2.3",
     "description": "Find contracts, generate typed clients and propose tested registry contributions."
   },
   "operations": [

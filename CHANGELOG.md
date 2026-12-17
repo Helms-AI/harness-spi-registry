@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3 (2026-12-17)
+
+- Use @helms-ai/tokens 0.15.3.
+
 ## 0.2.2 (2026-12-17)
 
 - Bundle Harness SPI 0.16.1 with the plugin lifecycle and marketplace read contracts, their conformance suites and symlink-safe provider startup.

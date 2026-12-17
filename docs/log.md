@@ -2,6 +2,8 @@
 
 ## 2026-12-17
 
+- [Version 0.2.3](index.md) — Use @helms-ai/tokens 0.15.3.
+
 - Documented how [dependency updates](getting-started/reference.md#dependency-updates) verify published SPI revisions, refresh npm lockfiles and release a single patch through a checked pull request.
 
 - [Version 0.2.2](index.md) — Bundle Harness SPI 0.16.1 with the plugin lifecycle and marketplace read contracts, their conformance suites and symlink-safe provider startup.
