@@ -1,7 +1,7 @@
 {
   "name": "harness-spi-registry",
   "displayName": "Harness SPI Registry",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "headline": "Find a contract your app can use",
   "summary": "Browse Harness SPI registries, check how a contract works and generate a typed client. You can also contribute a contract with tests of your own.",
   "marketplace": "Helms-AI/marketplace",
@@ -89,6 +89,11 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.2.2",
+      "date": "2026-12-17",
+      "summary": "Bundle Harness SPI 0.16.1 with the plugin lifecycle and marketplace read contracts, their conformance suites and symlink-safe provider startup."
+    },
     {
       "version": "0.2.1",
       "date": "2026-12-14",

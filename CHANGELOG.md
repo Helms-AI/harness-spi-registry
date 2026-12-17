@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2 (2026-12-17)
+
+- Bundle Harness SPI 0.16.1 with the plugin lifecycle and marketplace read contracts, their conformance suites and symlink-safe provider startup.
+
 ## 0.2.1 (2026-12-14)
 
 - Install commands use the `helms-ai` marketplace name. The marketplace catalog was renamed from `ryanhelms`.

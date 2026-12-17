@@ -6,11 +6,11 @@ status: stable
 tags: [registry, installation, harness-spi]
 generated:
   by: "process:registry-guide"
-  at: "2026-12-13T08:35:00Z"
-stale_after: "2027-06-13T00:00:00Z"
+  at: "2026-12-17T16:36:00Z"
+stale_after: "2027-06-17T00:00:00Z"
 ---
 
-Use Node.js 24 or newer. The packaged plugin includes a checksum-pinned Harness SPI 0.13.0 runtime. You can run it without installing npm packages.
+Use Node.js 24 or newer. The packaged plugin includes a checksum-pinned Harness SPI 0.16.1 runtime. You can run it without installing npm packages.
 
 ## Codex
 
@@ -26,7 +26,7 @@ codex plugin add harness-spi-registry@helms-ai
 /plugin install harness-spi-registry@helms-ai
 ```
 
-The GitHub organization is Helms-AI. The installed catalog keeps its name `ryanhelms`. Skip registration if you already have it. Start a new session and ask “Show the stable messaging contract and its conformance tests.”
+The GitHub organization is Helms-AI. The installed catalog is named `helms-ai`. Skip registration if you already have it. Start a new session and ask “Show the stable messaging contract and its conformance tests.”
 
 ## Antigravity and other harnesses
 

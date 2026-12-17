@@ -1,7 +1,7 @@
 {
   "name": "harness-spi-registry",
   "displayName": "Harness SPI Registry",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Find contracts, generate typed clients and propose tested registry contributions.",
   "author": "Helms AI",
   "repository": "https://github.com/Helms-AI/harness-spi-registry",

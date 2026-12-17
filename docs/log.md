@@ -1,5 +1,9 @@
 # Documentation Log
 
+## 2026-12-17
+
+- [Version 0.2.2](index.md) — Bundle Harness SPI 0.16.1 with the plugin lifecycle and marketplace read contracts, their conformance suites and symlink-safe provider startup.
+
 ## 2026-12-14
 
 - Version 0.2.1 uses the `helms-ai` marketplace name in install commands. The Codex launcher finds the plugin under either catalog name.
