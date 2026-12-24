@@ -14,6 +14,7 @@ const paths = [
   'LICENSE', 'package.json', 'plugin.json', 'lib', 'server/handler.mts', 'server/node-server.mts',
   'server/writable-store.mts', 'catalog/src/contracts.mts', 'catalog/src/kernel-tck.mts',
   'catalog/src/lifecycle.mts', 'catalog/src/marketplace-read.mts',
+  'catalog/src/harness-auth.mts', 'catalog/src/harness-lifecycle.mts',
   'catalog/src/messaging-v110.mts', 'catalog/src/messaging-v120.mts', 'catalog/src/rulebook-v010.mts',
   'catalog/src/tck.mts', 'catalog/src/wakeup.mts', 'scripts/harness-spi.mts', 'assets/studio.html',
 ];

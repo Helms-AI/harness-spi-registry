@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4 (2026-12-24)
+
+- Use Harness SPI 0.17.0.
+
 ## 0.2.3 (2026-12-17)
 
 - Use @helms-ai/tokens 0.15.3.
