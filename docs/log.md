@@ -1,6 +1,18 @@
 # Documentation Log
 
+## 2026-12-17
+
+- Documented the [live SPI delivery test](getting-started/reference.md#test-spi-delivery) for checking GitHub App access without releasing a plugin.
+
+- [Version 0.2.3](index.md) — Use @helms-ai/tokens 0.15.3.
+
+- Documented how [dependency updates](getting-started/reference.md#dependency-updates) verify published SPI revisions, refresh npm lockfiles and release a single patch through a checked pull request.
+
+- [Version 0.2.2](index.md) — Bundle Harness SPI 0.16.1 with the plugin lifecycle and marketplace read contracts, their conformance suites and symlink-safe provider startup.
+
 ## 2026-12-14
+
+- Version 0.2.1 uses the `helms-ai` marketplace name in install commands. The Codex launcher finds the plugin under either catalog name.
 
 - Added canonical `operations.spec.json` (`OperationSpec v1`) declaring all 14 `registry_*` operations, vendored it in `vendor.json`, added read-only guard support (`HARNESS_SPI_REGISTRY_READ_ONLY=true`, `--read-only`, and `x-mcp-read-only`) in [CLI and MCP reference](getting-started/reference.md), and added a 5-layer conformance test gate.
 

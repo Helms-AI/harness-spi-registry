@@ -466,7 +466,7 @@ export function configureDeploy({
   displayName,
   repository,
   marketplace = 'Helms-AI/marketplace',
-  marketplaceAlias = 'ryanhelms',
+  marketplaceAlias = 'helms-ai',
   workerName,
   customDomain,
   orgDepDirs,
@@ -690,14 +690,16 @@ export function configureDeploy({
       renderLocalDeployWorkflow({ sitePath: sitePathRel, pluginPath: pluginPathRel }),
     );
 
-    write(
-      path.join(wfDir, 'sync-ryanhelms-deps.yml'),
-      renderLocalSyncDepsWorkflow({
+    const syncWorkflow = path.join(wfDir, 'sync-ryanhelms-deps.yml');
+    const registryRelease = fs.existsSync(syncWorkflow) &&
+      fs.readFileSync(syncWorkflow, 'utf8').split(/\r?\n/, 1)[0] === '# Registry dependency releases';
+    if (!registryRelease) {
+      write(syncWorkflow, renderLocalSyncDepsWorkflow({
         sitePath: sitePathRel,
         dirs: resolvedDirs,
         commitMode: resolvedCommitMode,
-      }),
-    );
+      }));
+    }
 
     const dependabotPath = path.join(repoRoot, '.github', 'dependabot.yml');
     write(dependabotPath, renderDependabotConfig({

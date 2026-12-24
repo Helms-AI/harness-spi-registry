@@ -1,11 +1,11 @@
 {
   "name": "harness-spi-registry",
   "displayName": "Harness SPI Registry",
-  "version": "0.2.0",
+  "version": "0.2.3",
   "headline": "Find a contract your app can use",
   "summary": "Browse Harness SPI registries, check how a contract works and generate a typed client. You can also contribute a contract with tests of your own.",
   "marketplace": "Helms-AI/marketplace",
-  "marketplaceAlias": "ryanhelms",
+  "marketplaceAlias": "helms-ai",
   "repository": "https://github.com/Helms-AI/harness-spi-registry",
   "license": "MIT",
   "customDomain": "harness-spi-registry.helms.ai",
@@ -13,15 +13,15 @@
     {
       "id": "claude",
       "label": "Claude Code",
-      "harnessPrompt": "Add Helms-AI/marketplace to Claude Code and install Harness SPI Registry from the ryanhelms catalog.",
-      "command": "/plugin marketplace add Helms-AI/marketplace\n/plugin install harness-spi-registry@ryanhelms",
+      "harnessPrompt": "Add Helms-AI/marketplace to Claude Code and install Harness SPI Registry from the helms-ai catalog.",
+      "command": "/plugin marketplace add Helms-AI/marketplace\n/plugin install harness-spi-registry@helms-ai",
       "note": "Add the marketplace first. Once the plugin is installed, restart Claude Code."
     },
     {
       "id": "codex",
       "label": "OpenAI Codex",
-      "harnessPrompt": "Add Helms-AI/marketplace to Codex and install Harness SPI Registry from the ryanhelms catalog.",
-      "command": "codex plugin marketplace add Helms-AI/marketplace && codex plugin add harness-spi-registry@ryanhelms",
+      "harnessPrompt": "Add Helms-AI/marketplace to Codex and install Harness SPI Registry from the helms-ai catalog.",
+      "command": "codex plugin marketplace add Helms-AI/marketplace && codex plugin add harness-spi-registry@helms-ai",
       "note": "Start a new session. If the catalog is already registered, just install the plugin."
     },
     {
@@ -40,6 +40,11 @@
     }
   ],
   "capabilities": [
+    {
+      "kind": "deploy",
+      "name": "spi-probe.yml",
+      "summary": "Confirm GitHub App delivery from Harness SPI without updating dependencies."
+    },
     {
       "kind": "skill",
       "name": "harness-spi-registry",
@@ -89,6 +94,21 @@
     }
   ],
   "releases": [
+    {
+      "version": "0.2.3",
+      "date": "2026-12-17",
+      "summary": "Use @helms-ai/tokens 0.15.3."
+    },
+    {
+      "version": "0.2.2",
+      "date": "2026-12-17",
+      "summary": "Bundle Harness SPI 0.16.1 with the plugin lifecycle and marketplace read contracts, their conformance suites and symlink-safe provider startup."
+    },
+    {
+      "version": "0.2.1",
+      "date": "2026-12-14",
+      "summary": "Install commands use the helms-ai marketplace name. The Codex launcher finds the plugin under either catalog name."
+    },
     {
       "version": "0.2.0",
       "date": "2026-12-13",

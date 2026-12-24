@@ -3,7 +3,7 @@
   "pluginName": "harness-spi-registry",
   "repository": "https://github.com/Helms-AI/harness-spi-registry",
   "marketplace": "Helms-AI/marketplace",
-  "marketplaceAlias": "ryanhelms",
+  "marketplaceAlias": "helms-ai",
   "sitePath": "site",
   "pluginPath": ".",
   "cloudflare": {

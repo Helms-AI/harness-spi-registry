@@ -6,8 +6,8 @@ status: stable
 tags: [registry, reference, harness-spi]
 generated:
   by: "process:registry-guide"
-  at: "2026-12-13T21:16:00Z"
-stale_after: "2027-06-13T21:16:00Z"
+  at: "2026-12-17T21:45:00Z"
+stale_after: "2027-06-17T21:45:00Z"
 ---
 
 Call `node scripts/registry.mts ACTION --field value` or use an MCP tool named `registry_ACTION` with the same string fields. Square brackets mark optional fields. Read is the default. Develop includes read actions. Contribute includes both earlier modes. MCP exposes only enabled actions.
@@ -55,4 +55,19 @@ Both `.rules/config.json` and `site/deploy.config.json` select the public `plugi
 
 Run `npm ci && npm run verify` in the source repository. Re-pin with `node scripts/pin-runtime.mts --source ../harness-spi --commit "$FULL_COMMIT"` after reviewing upstream changes. Tests verify the runtime lock. Install site dependencies with authorized GitHub Packages access, then run `npm run site:test`. The marketplace includes runtime files, manifests, launchers and the skill. Documentation, site dependencies and test fixtures stay in the source repository.
 
+## Dependency updates
+
+The `sync-ryanhelms-deps` workflow runs at 07:00 UTC daily, on manual dispatch from `main` and on `ryanhelms-package-published` or `harness-spi-published` events. Each run reads the published versions independently. Event payloads cannot choose a source revision.
+
+- For npm, the workflow checks direct `@helms-ai` dependencies in the root and site packages and refreshes affected lockfiles with install scripts disabled.
+- For Harness SPI, it reads [marketplace provenance](https://github.com/Helms-AI/marketplace/blob/main/plugins/harness-spi/.vendored-from), resolves the commit in the official repository and verifies the source manifests and ancestry on `main` before pinning. A stale listing leaves the current pin intact. A changed commit for the same version stops the run for investigation.
+
+When dependencies change, the workflow prepares one patch release, verifies the Forge plan digest and opens or updates the `chore/registry-dependencies` pull request with the Registry-scoped sync App. The plugin, site build and Plugin Forge checks must pass. The workflow waits for outstanding reviews and checks that the base and head still match before a squash merge. If checks or approvals are pending at timeout, the PR remains open. After resolving the issue, rerun the workflow from `main` or wait for the next daily run. A merge triggers normal site deployment and marketplace vendoring.
+
 See [installation](installation.md), [development](overview.md) and [reviewed submissions](contribute.md).
+
+## Test SPI delivery
+
+Run [Probe SPI delivery](https://github.com/Helms-AI/harness-spi/actions/workflows/probe-spi.yml) on `main` in Harness SPI. It requests a separate App token with Contents write access for each consumer and sends one `harness-spi-probe` event to each. The run ID and attempt identify the pair of receipts.
+
+The Receive SPI probe workflow checks the App bot identity, source, destination and probe ID. It needs no checkout, secrets or repository permissions. Find the matching ID in the Actions run title and summary. This event cannot start a dependency update or publish a release. Use the separate replay workflow to exercise dependency changes in disposable checkouts.

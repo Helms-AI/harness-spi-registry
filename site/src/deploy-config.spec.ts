@@ -197,6 +197,34 @@ describe('Local deployment configuration and validation', () => {
     }
   });
 
+  it('preserves the Registry dependency workflow only when its first line is the exact marker', () => {
+    const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'registry-workflow-'));
+    try {
+      const siteDir = path.join(repoRoot, 'site');
+      fs.mkdirSync(siteDir);
+      const options = { repoRoot, siteDir, pluginName: 'harness-spi-registry', repository: deployment.repository };
+      const relative = path.join('.github', 'workflows', 'sync-ryanhelms-deps.yml');
+      const workflow = path.join(repoRoot, relative);
+      const marker = '# Registry dependency releases';
+      expect(configureDeploy(options).filesUpdated).toContain(relative);
+      const template = fs.readFileSync(workflow, 'utf8');
+      expect(template).toContain('name: sync-ryanhelms-deps');
+      for (const header of [marker + ' draft', '# comment\n' + marker]) {
+        fs.writeFileSync(workflow, header + '\n');
+        expect(configureDeploy(options).filesUpdated).toContain(relative);
+        expect(fs.readFileSync(workflow, 'utf8')).toBe(template);
+      }
+      for (const newline of ['\n', '\r\n']) {
+        const custom = [marker, 'name: sync-ryanhelms-deps', 'on: [repository_dispatch]', ''].join(newline);
+        fs.writeFileSync(workflow, custom);
+        expect(configureDeploy(options).filesUpdated).not.toContain(relative);
+        expect(fs.readFileSync(workflow, 'utf8')).toBe(custom);
+      }
+    } finally {
+      fs.rmSync(repoRoot, { recursive: true, force: true });
+    }
+  });
+
   it('renders sync-ryanhelms-deps workflow with direct commitMode default, App token minting, and verify PR fallback', () => {
     const wf = renderLocalSyncDepsWorkflow();
     expect(wf).toContain('COMMIT_MODE: "direct"');

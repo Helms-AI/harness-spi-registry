@@ -30,7 +30,7 @@
     ]
   },
   "node scripts/registry.mts export --mode develop --dir draft --out handoff": "Export the draft contract and tests to a new handoff directory for manual review.",
-  "codex plugin marketplace add Helms-AI/marketplace\ncodex plugin add harness-spi-registry@ryanhelms": "Add Helms-AI/marketplace to Codex and install Harness SPI Registry.",
+  "codex plugin marketplace add Helms-AI/marketplace\ncodex plugin add harness-spi-registry@helms-ai": "Add Helms-AI/marketplace to Codex and install Harness SPI Registry.",
   "node scripts/registry.mts discover --registry http://127.0.0.1:4173": "Read the registry manifest and contribution policy from http://127.0.0.1:4173.",
   "node scripts/registry.mts search --query messaging\nnode scripts/registry.mts providers --query agent-messaging\nnode scripts/registry.mts versions --id agent-messaging@1\nnode scripts/registry.mts inspect --id agent-messaging@1 --version 1.3.0": {
     "harnessPrompt": "Search for messaging contracts and agent-messaging providers. List revisions for agent-messaging@1 and inspect version 1.3.0.",
