@@ -7,9 +7,9 @@ import { exportPair, prepare, repository, status, submit } from './proposal.mts'
 const packageVersion: string = (() => {
   try {
     const pkg = JSON.parse(readFileSync(resolve(import.meta.dirname, '../package.json'), 'utf8')) as { readonly version?: unknown };
-    return typeof pkg.version === 'string' && pkg.version.trim() ? pkg.version.trim() : '0.2.3';
+    return typeof pkg.version === 'string' && pkg.version.trim() ? pkg.version.trim() : '0.2.4';
   } catch {
-    return '0.2.3';
+    return '0.2.4';
   }
 })();
 
