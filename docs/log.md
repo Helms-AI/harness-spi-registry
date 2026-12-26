@@ -1,5 +1,9 @@
 # Documentation Log
 
+## 2026-12-26
+
+- [Version 0.2.5](index.md) — Use Harness SPI 0.18.0.
+
 ## 2026-12-24
 
 - [Version 0.2.4](index.md) — Use Harness SPI 0.17.0.
