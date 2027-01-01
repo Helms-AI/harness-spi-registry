@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5 (2027-01-01)
+
+- Use Harness SPI 0.21.0.
+
 ## 0.2.4 (2026-12-24)
 
 - Use Harness SPI 0.17.0.
